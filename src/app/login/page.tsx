@@ -3,12 +3,19 @@ import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/AuthForm";
 import { getCurrentUser } from "@/lib/auth";
 import { CATEGORIES } from "@/lib/categories";
+import { safeNextPath } from "@/lib/redirects";
 
 export const metadata = { title: "Sign in" };
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = await searchParams;
+  const next = safeNextPath(sp.next);
   const user = await getCurrentUser();
-  if (user) redirect("/");
+  if (user) redirect(next);
 
   return (
     <div className="auth-wrap">
@@ -42,7 +49,7 @@ export default async function LoginPage() {
         <div className="auth-card">
           <h1>Welcome back</h1>
           <p className="sub">Sign in to continue building your collection.</p>
-          <AuthForm mode="login" />
+          <AuthForm mode="login" next={next} />
         </div>
       </section>
     </div>

@@ -30,7 +30,8 @@ type IconName =
   | "gridView"
   | "filter"
   | "external"
-  | "database";
+  | "database"
+  | "scan";
 
 const PATHS: Record<IconName, string> = {
   grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
@@ -63,6 +64,7 @@ const PATHS: Record<IconName, string> = {
   filter: "M22 3H2l8 9.5V19l4 2v-8.5L22 3Z",
   external: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3",
   database: "M12 8c5 0 9-1.3 9-3s-4-3-9-3-9 1.3-9 3 4 3 9 3ZM3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3",
+  scan: "M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16M7 8v8M10 8v8M14 8v8M17 8v8",
 };
 
 export interface IconProps extends SVGProps<SVGSVGElement> {

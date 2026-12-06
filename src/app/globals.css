@@ -884,3 +884,63 @@ select.input {
   .stat-table td:first-child { position: sticky; left: 0; background: #101422; z-index: 1; }
   .table-hint { display: block; }
 }
+
+/* ---------------- Share drafts & barcode capture ---------------- */
+
+.form-section-head { flex-wrap: wrap; row-gap: 8px; }
+.scan-slot { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.scan-note { font-size: 11.5px; color: var(--seafoam); margin: -6px 0 12px; }
+
+.scanner-backdrop {
+  position: fixed; inset: 0; z-index: 120;
+  display: grid; place-items: center; padding: 18px;
+  background: rgba(4, 6, 12, 0.8);
+  backdrop-filter: blur(8px);
+}
+.scanner-panel {
+  width: min(430px, 100%);
+  background: linear-gradient(180deg, rgba(18, 23, 38, 0.98), rgba(13, 17, 28, 0.99));
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.scanner-head { display: flex; align-items: center; gap: 9px; padding: 13px 14px; border-bottom: 1px solid var(--line); }
+.scanner-head > svg { color: var(--seafoam); flex: 0 0 auto; }
+.scanner-title { font-family: var(--font-display); font-size: 14px; font-weight: 600; }
+.scanner-close { margin-left: auto; }
+.scanner-stage { position: relative; aspect-ratio: 4 / 3; background: #04060c; overflow: hidden; }
+.scanner-stage video { width: 100%; height: 100%; object-fit: cover; }
+.scanner-frame {
+  position: absolute; left: 8%; right: 8%; top: 26%; bottom: 26%;
+  border: 2px solid rgba(94, 234, 212, 0.82);
+  border-radius: 12px;
+  box-shadow: 0 0 0 999px rgba(3, 6, 12, 0.45);
+  pointer-events: none;
+}
+.scanner-body { padding: 13px 15px 15px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.scanner-status { font-size: 12.5px; color: var(--muted); }
+.scanner-hint { font-size: 11.5px; color: var(--dim); line-height: 1.5; }
+.scanner-error {
+  font-size: 12.5px; color: #f0a6a6;
+  background: rgba(197, 59, 59, 0.12);
+  border: 1px solid rgba(197, 59, 59, 0.32);
+  padding: 9px 11px; border-radius: 9px;
+}
+
+/* ---------------- Offline fallback ---------------- */
+
+.offline-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.offline-card {
+  width: min(430px, 100%); padding: 32px 26px 28px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
+}
+.offline-card h1 { font-size: 22px; }
+.offline-card p { color: var(--muted); font-size: 13px; max-width: 330px; }
+.offline-card .btn { margin-top: 6px; }
+
+@media (max-width: 560px) {
+  .scan-slot { margin-left: 0; width: 100%; }
+  .scan-slot .btn { width: 100%; }
+  .scanner-body { gap: 7px; }
+}

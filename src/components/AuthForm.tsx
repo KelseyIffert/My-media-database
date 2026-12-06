@@ -4,8 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function AuthForm({ mode }: { mode: "login" | "register" }) {
+export function AuthForm({ mode, next = "/" }: { mode: "login" | "register"; next?: string }) {
   const router = useRouter();
+  const switchHref =
+    mode === "login"
+      ? `/register${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`
+      : `/login${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -39,7 +43,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         setBusy(false);
         return;
       }
-      router.replace("/");
+      router.replace(next);
       router.refresh();
     } catch {
       setError("Could not reach the server. Try again.");
@@ -111,11 +115,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       <div className="auth-foot">
         {mode === "login" ? (
           <>
-            New here? <Link href="/register">Create an account</Link>
+            New here? <Link href={switchHref}>Create an account</Link>
           </>
         ) : (
           <>
-            Already have an account? <Link href="/login">Sign in</Link>
+            Already have an account? <Link href={switchHref}>Sign in</Link>
           </>
         )}
       </div>

@@ -2,12 +2,19 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/AuthForm";
 import { getCurrentUser } from "@/lib/auth";
+import { safeNextPath } from "@/lib/redirects";
 
 export const metadata = { title: "Create account" };
 
-export default async function RegisterPage() {
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = await searchParams;
+  const next = safeNextPath(sp.next);
   const user = await getCurrentUser();
-  if (user) redirect("/");
+  if (user) redirect(next);
 
   return (
     <div className="auth-wrap">
@@ -34,7 +41,7 @@ export default async function RegisterPage() {
         <div className="auth-card">
           <h1>Create your universe</h1>
           <p className="sub">One account, every medium you care about.</p>
-          <AuthForm mode="register" />
+          <AuthForm mode="register" next={next} />
         </div>
       </section>
     </div>

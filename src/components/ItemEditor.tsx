@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CATEGORIES, FRANCHISE_SLUG, STATUSES, getCategory } from "@/lib/categories";
+import type { BarcodeMatch } from "@/lib/draft";
+import { BarcodeScanner } from "./BarcodeScanner";
 import { Icon } from "./Icons";
 import type { Collection, MediaItem } from "@/lib/types";
 
@@ -100,6 +102,8 @@ export function ItemEditor({
   initialCollectionIds,
   franchiseOptions,
   presetCategory,
+  initialDraft,
+  autoScan = false,
 }: {
   mode: "create" | "edit";
   item?: MediaItem;
@@ -107,16 +111,22 @@ export function ItemEditor({
   initialCollectionIds?: string[];
   franchiseOptions: { id: string; title: string }[];
   presetCategory?: string;
+  initialDraft?: { title?: string; notes?: string; isbn?: string };
+  autoScan?: boolean;
 }) {
   const router = useRouter();
   const initial = makeDraft(item, presetCategory);
   if (initialCollectionIds) initial.collectionIds = initialCollectionIds;
+  if (initialDraft?.title) initial.title = initialDraft.title;
+  if (initialDraft?.notes) initial.notes = initialDraft.notes;
+  if (initialDraft?.isbn) initial.extra = { ...initial.extra, isbn: initialDraft.isbn };
 
   const [draft, setDraft] = useState<Draft>(initial);
   const [saveState, setSaveState] = useState<"saved" | "pending" | "saving" | "error">("saved");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [scanNote, setScanNote] = useState<string | null>(null);
   const dirty = useRef(false);
   const mounted = useRef(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -131,6 +141,34 @@ export function ItemEditor({
   function updateExtra(key: string, value: string) {
     dirty.current = true;
     setDraft((current) => ({ ...current, extra: { ...current.extra, [key]: value } }));
+  }
+
+  function applyScan(result: BarcodeMatch) {
+    const hasIsbnField = category?.fields.some((field) => field.key === "isbn") ?? false;
+    if (result.kind === "isbn" && (hasIsbnField || mode === "create")) {
+      const switched = !hasIsbnField;
+      dirty.current = true;
+      setDraft((current) => ({
+        ...current,
+        category: switched ? "books" : current.category,
+        extra: { ...current.extra, isbn: result.code },
+      }));
+      setScanNote(
+        `ISBN ${result.code} added${switched ? " — switched this entry to Books" : ""}.`,
+      );
+      return;
+    }
+    dirty.current = true;
+    setDraft((current) => {
+      const rows = [...current.external_ids];
+      const index = rows.findIndex((row) => ["barcode", "upc", "ean"].includes(row.key.trim().toLowerCase()));
+      if (index >= 0) rows[index] = { ...rows[index], value: result.code };
+      else rows.push({ key: result.kind === "isbn" ? "isbn" : "barcode", value: result.code });
+      return { ...current, external_ids: rows };
+    });
+    setScanNote(
+      `${result.kind === "isbn" ? "ISBN" : "Barcode"} ${result.code} added under External identifiers.`,
+    );
   }
 
   function buildPayload() {
@@ -302,7 +340,15 @@ export function ItemEditor({
             <div className="form-section-head">
               <h3>Identity</h3>
               <p>What is it, and who made it?</p>
+              <div className="scan-slot">
+                <BarcodeScanner onDetected={applyScan} autoOpen={autoScan && mode === "create"} />
+              </div>
             </div>
+            {scanNote ? (
+              <p className="scan-note" role="status">
+                {scanNote}
+              </p>
+            ) : null}
             <div className="form-grid">
               <div className="field">
                 <label htmlFor="category">Medium</label>
